@@ -1,0 +1,1076 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>ꫝʟɪғ — WING AI BOT</title>
+<style>
+  :root {
+    --bg-void: #060001;
+    --bg-panel: #140204;
+    --bg-card: #1d0306;
+    --red-core: #ff1e2d;
+    --red-bright: #ff4d58;
+    --red-glow: rgba(255, 30, 45, 0.78);
+    --red-soft: rgba(255, 30, 45, 0.22);
+    --gold-accent: #ffd166;
+    --text-main: #ffffff;
+    --text-muted: #ffb3b8;
+    --bot-scale: 1;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+  }
+
+  html, body {
+    width: 100%;
+    height: 100%;
+    background-color: var(--bg-void);
+    color: var(--text-main);
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Bengali", sans-serif;
+    overflow: hidden;
+  }
+
+  /* Sparkling & Pulsing Red Light Ambient Background */
+  .ambient-stage {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    background:
+      radial-gradient(circle at 20% 18%, rgba(255, 45, 60, 0.28), transparent 45%),
+      radial-gradient(circle at 82% 76%, rgba(255, 20, 38, 0.24), transparent 50%),
+      radial-gradient(circle at 50% 50%, rgba(140, 0, 12, 0.22), var(--bg-void) 78%);
+    animation: ambientPulse 3.2s ease-in-out infinite alternate;
+  }
+
+  @keyframes ambientPulse {
+    0% { filter: brightness(0.95) saturate(1.05); }
+    100% { filter: brightness(1.22) saturate(1.35); }
+  }
+
+  .sparkle-field {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 1;
+    overflow: hidden;
+  }
+
+  .sparkle {
+    position: absolute;
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: #ffffff;
+    box-shadow: 0 0 8px #ff5c66, 0 0 18px #ff1e2d;
+    animation: twinkle 2.2s infinite ease-in-out;
+  }
+
+  @keyframes twinkle {
+    0%, 100% { opacity: 0.1; transform: scale(0.5); }
+    50% { opacity: 1; transform: scale(1.45); }
+  }
+
+  /* Rotating Red Light Halo */
+  @keyframes spinCW {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+
+  @keyframes spinCCW {
+    from { transform: rotate(360deg); }
+    to { transform: rotate(0deg); }
+  }
+
+  @keyframes redLightFlash {
+    0%, 100% {
+      box-shadow: 0 0 12px var(--red-glow), 0 0 28px rgba(255, 30, 45, 0.45), inset 0 0 12px rgba(255, 77, 88, 0.35);
+    }
+    50% {
+      box-shadow: 0 0 22px #ff3b47, 0 0 46px rgba(255, 50, 68, 0.78), inset 0 0 18px rgba(255, 120, 128, 0.6);
+    }
+  }
+
+  /* ==================== PRE-LOGIN SCREEN ONLY ==================== */
+  .login-screen {
+    position: relative;
+    z-index: 10;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+
+  .login-card {
+    position: relative;
+    width: 100%;
+    max-width: 370px;
+    background: linear-gradient(165deg, rgba(36, 4, 8, 0.96), rgba(12, 1, 3, 0.98));
+    border: 1.5px solid rgba(255, 68, 80, 0.65);
+    border-radius: 26px;
+    padding: 28px 22px 24px;
+    text-align: center;
+    animation: redLightFlash 2.4s infinite ease-in-out;
+    overflow: hidden;
+  }
+
+  .login-card::before {
+    content: "";
+    position: absolute;
+    top: -60%;
+    left: -60%;
+    width: 220%;
+    height: 220%;
+    background: conic-gradient(from 0deg, transparent 0deg, rgba(255, 70, 82, 0.32) 60deg, transparent 130deg, transparent 360deg);
+    animation: spinCW 5s linear infinite;
+    pointer-events: none;
+  }
+
+  .login-inner {
+    position: relative;
+    z-index: 2;
+  }
+
+  .avatar-ring-wrap {
+    position: relative;
+    width: 118px;
+    height: 118px;
+    margin: 0 auto 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .avatar-orbit-outer {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    border: 2.5px dashed var(--red-bright);
+    box-shadow: 0 0 18px var(--red-glow);
+    animation: spinCW 4.5s linear infinite;
+  }
+
+  .avatar-orbit-inner {
+    position: absolute;
+    inset: 6px;
+    border-radius: 50%;
+    border: 2px solid transparent;
+    border-top-color: #ffffff;
+    border-bottom-color: var(--red-core);
+    animation: spinCCW 2.6s linear infinite;
+  }
+
+  .avatar-photo {
+    width: 96px;
+    height: 96px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid #ff6b74;
+    box-shadow: 0 0 20px rgba(255, 30, 45, 0.85);
+    background: #1a0205;
+  }
+
+  .brand-title {
+    font-size: 28px;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+    color: #ffffff;
+    text-shadow: 0 0 14px var(--red-glow), 0 0 28px rgba(255, 30, 45, 0.6);
+    margin-bottom: 4px;
+  }
+
+  .brand-sub {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-bottom: 18px;
+    letter-spacing: 0.6px;
+  }
+
+  .pass-label {
+    display: block;
+    font-size: 13px;
+    color: #ffd6d9;
+    margin-bottom: 8px;
+    font-weight: 600;
+  }
+
+  .pass-input {
+    width: 100%;
+    padding: 13px 16px;
+    border-radius: 14px;
+    border: 1.5px solid rgba(255, 77, 88, 0.7);
+    background: rgba(10, 1, 2, 0.9);
+    color: #ffffff;
+    font-size: 18px;
+    text-align: center;
+    letter-spacing: 6px;
+    outline: none;
+    box-shadow: inset 0 0 12px rgba(255, 30, 45, 0.35), 0 0 14px rgba(255, 30, 45, 0.25);
+    transition: all 0.2s ease;
+  }
+
+  .pass-input:focus {
+    border-color: #ffffff;
+    box-shadow: 0 0 22px var(--red-glow), inset 0 0 14px rgba(255, 45, 60, 0.5);
+  }
+
+  .login-status {
+    min-height: 20px;
+    margin-top: 8px;
+    font-size: 12px;
+    color: #ff8a92;
+  }
+
+  .support-box {
+    margin-top: 16px;
+    padding-top: 14px;
+    border-top: 1px solid rgba(255, 77, 88, 0.25);
+    font-size: 12px;
+    color: var(--text-muted);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .support-link {
+    color: #ffffff;
+    text-decoration: none;
+    font-weight: 700;
+    text-shadow: 0 0 10px var(--red-glow);
+  }
+
+  /* ==================== POST-LOGIN WORKSPACE ==================== */
+  .workspace {
+    display: none;
+    position: relative;
+    z-index: 20;
+    width: 100%;
+    height: 100%;
+  }
+
+  .workspace.active {
+    display: block;
+  }
+
+  /* Compact Movable & Resizable Bot Window (~3 inch / compact mobile card) */
+  .bot-window {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    width: 310px;
+    max-width: 94vw;
+    transform: translate(-50%, -50%) scale(var(--bot-scale));
+    transform-origin: center center;
+    background: linear-gradient(170deg, rgba(32, 3, 7, 0.96), rgba(10, 1, 2, 0.98));
+    border: 1.5px solid rgba(255, 65, 78, 0.8);
+    border-radius: 22px;
+    padding: 12px;
+    animation: redLightFlash 2.6s infinite ease-in-out;
+    z-index: 30;
+  }
+
+  .bot-window.hidden-to-bubble {
+    display: none;
+  }
+
+  .bot-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid rgba(255, 77, 88, 0.3);
+    cursor: grab;
+    touch-action: none;
+  }
+
+  .bot-header:active {
+    cursor: grabbing;
+  }
+
+  .profile-mini {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+  }
+
+  .profile-mini-img-wrap {
+    position: relative;
+    width: 38px;
+    height: 38px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .profile-mini-ring {
+    position: absolute;
+    inset: -2px;
+    border-radius: 50%;
+    border: 2px solid var(--red-bright);
+    box-shadow: 0 0 10px var(--red-glow);
+    animation: spinCW 5s linear infinite;
+  }
+
+  .profile-mini-img {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 1.5px solid #ffffff;
+  }
+
+  .profile-name-text {
+    font-size: 15px;
+    font-weight: 800;
+    color: #ffffff;
+    text-shadow: 0 0 10px var(--red-glow);
+    white-space: nowrap;
+  }
+
+  .header-actions {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .mini-btn {
+    border: 1px solid rgba(255, 90, 100, 0.75);
+    background: rgba(255, 25, 42, 0.22);
+    color: #ffffff;
+    border-radius: 8px;
+    padding: 4px 7px;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 0 8px rgba(255, 30, 45, 0.35);
+    transition: transform 0.12s ease, background 0.15s ease;
+  }
+
+  .mini-btn:active {
+    transform: scale(0.92);
+    background: rgba(255, 45, 60, 0.5);
+  }
+
+  /* 4 Circular Glowing Markets: 30s, 1m, 3m, 5m */
+  .markets-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    margin: 11px 0;
+    justify-items: center;
+  }
+
+  .market-circle {
+    position: relative;
+    width: 54px;
+    height: 54px;
+    border-radius: 50%;
+    border: 1.5px solid rgba(255, 80, 92, 0.65);
+    background: radial-gradient(circle at 30% 25%, rgba(255, 65, 78, 0.35), rgba(22, 2, 5, 0.95));
+    color: #ffd6d9;
+    font-size: 12px;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: 0 0 10px rgba(255, 30, 45, 0.35);
+    transition: all 0.2s ease;
+  }
+
+  .market-circle.active {
+    color: #ffffff;
+    border-color: #ffffff;
+    background: radial-gradient(circle at 30% 25%, #ff4d58, #9e000d);
+    box-shadow: 0 0 18px var(--red-glow), 0 0 30px rgba(255, 45, 60, 0.75);
+    transform: scale(1.06);
+  }
+
+  .market-circle.active::after {
+    content: "";
+    position: absolute;
+    inset: -4px;
+    border-radius: 50%;
+    border: 1.5px dashed #ff858d;
+    animation: spinCW 4s linear infinite;
+    pointer-events: none;
+  }
+
+  /* Period & Real Market Timer Bar */
+  .info-strip {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: rgba(28, 3, 7, 0.9);
+    border: 1px solid rgba(255, 77, 88, 0.45);
+    border-radius: 12px;
+    padding: 7px 10px;
+    margin-bottom: 11px;
+    font-size: 12px;
+  }
+
+  .info-label {
+    color: var(--text-muted);
+    font-size: 10px;
+    display: block;
+  }
+
+  .info-val {
+    color: #ffffff;
+    font-weight: 800;
+    font-size: 13px;
+    letter-spacing: 0.6px;
+    text-shadow: 0 0 8px rgba(255, 45, 60, 0.65);
+  }
+
+  /* 120 FPS Circular Signal Core (BIG / SMALL) */
+  .signal-stage {
+    position: relative;
+    width: 156px;
+    height: 156px;
+    margin: 6px auto 11px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .signal-ring-outer {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: conic-gradient(from 0deg, #ff1e2d, #ff858d, #ffffff, #ff1e2d, #660008, #ff1e2d);
+    -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 5px), #000 calc(100% - 4px));
+    mask: radial-gradient(farthest-side, transparent calc(100% - 5px), #000 calc(100% - 4px));
+    box-shadow: 0 0 24px var(--red-glow);
+    animation: spinCW 2.2s linear infinite;
+    will-change: transform;
+  }
+
+  .signal-ring-mid {
+    position: absolute;
+    inset: 10px;
+    border-radius: 50%;
+    border: 2px dashed rgba(255, 120, 130, 0.85);
+    animation: spinCCW 3.4s linear infinite;
+    will-change: transform;
+  }
+
+  .signal-core {
+    position: relative;
+    z-index: 2;
+    width: 124px;
+    height: 124px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 28%, rgba(255, 55, 70, 0.36), rgba(14, 1, 3, 0.98));
+    border: 1.5px solid rgba(255, 110, 120, 0.65);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    animation: redLightFlash 2s infinite ease-in-out;
+  }
+
+  .signal-word {
+    font-size: 25px;
+    font-weight: 900;
+    letter-spacing: 1.5px;
+    color: #ffffff;
+    text-shadow: 0 0 14px #ff2a38, 0 0 28px rgba(255, 30, 45, 0.9);
+  }
+
+  .signal-lock-note {
+    margin-top: 3px;
+    font-size: 9px;
+    color: var(--text-muted);
+    letter-spacing: 0.4px;
+  }
+
+  /* Bottom Action Row: DK WiN & Hide */
+  .bottom-controls {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr;
+    gap: 7px;
+  }
+
+  .action-btn {
+    border: 1px solid rgba(255, 95, 105, 0.8);
+    border-radius: 11px;
+    padding: 8px 10px;
+    font-size: 12px;
+    font-weight: 800;
+    color: #ffffff;
+    cursor: pointer;
+    text-align: center;
+    text-decoration: none;
+    background: linear-gradient(135deg, rgba(255, 35, 50, 0.45), rgba(110, 0, 10, 0.75));
+    box-shadow: 0 0 12px rgba(255, 30, 45, 0.45);
+    transition: transform 0.12s ease;
+  }
+
+  .action-btn:active {
+    transform: scale(0.95);
+  }
+
+  /* ==================== FLOATING RED GLOW BUBBLE ==================== */
+  .floating-bubble {
+    display: none;
+    position: fixed;
+    top: 24%;
+    right: 18px;
+    width: 72px;
+    height: 72px;
+    border-radius: 50%;
+    z-index: 40;
+    cursor: grab;
+    touch-action: none;
+    align-items: center;
+    justify-content: center;
+    animation: redLightFlash 1.9s infinite ease-in-out;
+  }
+
+  .floating-bubble.show {
+    display: flex;
+  }
+
+  .floating-bubble:active {
+    cursor: grabbing;
+  }
+
+  .bubble-spin-ring {
+    position: absolute;
+    inset: -3px;
+    border-radius: 50%;
+    background: conic-gradient(from 0deg, #ffffff, #ff1e2d, #ff707a, transparent, #ff1e2d);
+    -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 4px), #000 calc(100% - 3px));
+    mask: radial-gradient(farthest-side, transparent calc(100% - 4px), #000 calc(100% - 3px));
+    animation: spinCW 2.4s linear infinite;
+  }
+
+  .bubble-img {
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 1.5px solid #ffffff;
+    pointer-events: none;
+  }
+
+  /* ==================== ADMIN MODAL (LOCKED BY 440) ==================== */
+  .modal-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.82);
+    z-index: 60;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+  }
+
+  .modal-backdrop.open {
+    display: flex;
+  }
+
+  .modal-box {
+    width: 100%;
+    max-width: 330px;
+    background: linear-gradient(165deg, #240408, #0d0103);
+    border: 1.5px solid rgba(255, 77, 88, 0.8);
+    border-radius: 20px;
+    padding: 18px;
+    box-shadow: 0 0 28px var(--red-glow);
+  }
+
+  .modal-title {
+    font-size: 16px;
+    font-weight: 800;
+    margin-bottom: 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    color: #ffffff;
+  }
+
+  .close-x {
+    background: none;
+    border: none;
+    color: #ff8a92;
+    font-size: 20px;
+    font-weight: bold;
+    cursor: pointer;
+  }
+
+  .admin-input {
+    width: 100%;
+    padding: 10px 12px;
+    border-radius: 10px;
+    border: 1px solid rgba(255, 80, 92, 0.65);
+    background: #090102;
+    color: #ffffff;
+    font-size: 14px;
+    margin: 8px 0 12px;
+    outline: none;
+  }
+
+  .admin-save-btn {
+    width: 100%;
+    padding: 10px;
+    border-radius: 10px;
+    border: none;
+    background: linear-gradient(135deg, #ff2a38, #9c000c);
+    color: #ffffff;
+    font-weight: 800;
+    font-size: 13px;
+    cursor: pointer;
+    box-shadow: 0 0 14px rgba(255, 30, 45, 0.6);
+  }
+
+  .admin-meta {
+    margin-top: 12px;
+    padding-top: 10px;
+    border-top: 1px solid rgba(255, 77, 88, 0.25);
+    font-size: 12px;
+    color: var(--text-muted);
+    line-height: 1.6;
+  }
+</style>
+</head>
+<body>
+  <div class="ambient-stage"></div>
+  <div class="sparkle-field" id="sparkleField"></div>
+
+  <!-- ==================== PRE-LOGIN VIEW (NO BOT FEATURES BEFORE LOGIN) ==================== -->
+  <section class="login-screen" id="loginScreen">
+    <div class="login-card">
+      <div class="login-inner">
+        <div class="avatar-ring-wrap">
+          <div class="avatar-orbit-outer"></div>
+          <div class="avatar-orbit-inner"></div>
+          <img class="avatar-photo bot-photo" alt="ꫝʟɪғ" />
+        </div>
+        <div class="brand-title">ꫝʟɪғ</div>
+        <div class="brand-sub">WING AI BOT • 120 FPS RED GLOW</div>
+
+        <label class="pass-label" for="loginPassword">পাসওয়ার্ড দিন (Auto Login)</label>
+        <input
+          type="password"
+          id="loginPassword"
+          class="pass-input"
+          placeholder="••••"
+          autocomplete="off"
+          inputmode="numeric"
+        />
+        <div class="login-status" id="loginStatus"></div>
+
+        <div class="support-box">
+          <span>Support ID: <a class="support-link" href="https://t.me/ALIF_BOSS_6T7" target="_blank" rel="noopener noreferrer">@ALIF_BOSS_6T7</a></span>
+          <span>Channel: <a class="support-link" href="https://t.me/SK_ALIF_Boss" target="_blank" rel="noopener noreferrer">t.me/SK_ALIF_Boss</a></span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== POST-LOGIN WORKSPACE (ALL FEATURES TOGETHER) ==================== -->
+  <main class="workspace" id="botWorkspace">
+    <!-- Compact Movable & Resizable Bot Interface -->
+    <div class="bot-window" id="botWindow">
+      <div class="bot-header" id="botDragHandle">
+        <div class="profile-mini">
+          <div class="profile-mini-img-wrap">
+            <div class="profile-mini-ring"></div>
+            <img class="profile-mini-img bot-photo" alt="ꫝʟɪғ" />
+          </div>
+          <span class="profile-name-text">ꫝʟɪғ</span>
+        </div>
+
+        <div class="header-actions">
+          <button type="button" class="mini-btn" id="zoomOutBtn" title="ছোট করুন">−</button>
+          <button type="button" class="mini-btn" id="zoomInBtn" title="বড় করুন">+</button>
+          <button type="button" class="mini-btn" id="openAdminBtn">ADMIN</button>
+          <button type="button" class="mini-btn" id="logoutBtn">OUT</button>
+        </div>
+      </div>
+
+      <!-- 4 Glowing Circular Markets: 30s, 1m, 3m, 5m -->
+      <div class="markets-row" id="marketsRow">
+        <button type="button" class="market-circle active" data-sec="30">30s</button>
+        <button type="button" class="market-circle" data-sec="60">1m</button>
+        <button type="button" class="market-circle" data-sec="180">3m</button>
+        <button type="button" class="market-circle" data-sec="300">5m</button>
+      </div>
+
+      <!-- Period Number & Real Market Timer -->
+      <div class="info-strip">
+        <div>
+          <span class="info-label">PERIOD</span>
+          <span class="info-val" id="periodDisplay">20261231001</span>
+        </div>
+        <div style="text-align: right;">
+          <span class="info-label">TIMER</span>
+          <span class="info-val" id="timerDisplay">00:30</span>
+        </div>
+      </div>
+
+      <!-- 120 FPS Circular Animation Core Showing BIG or SMALL -->
+      <div class="signal-stage">
+        <div class="signal-ring-outer"></div>
+        <div class="signal-ring-mid"></div>
+        <div class="signal-core">
+          <div class="signal-word" id="signalWord">BIG</div>
+          <div class="signal-lock-note">AUTO LOCKED AT 00</div>
+        </div>
+      </div>
+
+      <!-- DK WiN Launch & Hide to Floating Bubble -->
+      <div class="bottom-controls">
+        <a
+          class="action-btn"
+          id="dkwinLink"
+          href="https://dkwin10.com/#/register?invitationCode=525651604961"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          DK WiN RUN
+        </a>
+        <button type="button" class="action-btn" id="hideBubbleBtn">HIDE BUBBLE</button>
+      </div>
+    </div>
+
+    <!-- Draggable Floating Circular Red-Glow Bubble -->
+    <div class="floating-bubble" id="floatingBubble" title="ট্যাপ করে খুলুন বা টেনে সরান">
+      <div class="bubble-spin-ring"></div>
+      <img class="bubble-img bot-photo" alt="ꫝʟɪғ" />
+    </div>
+  </main>
+
+  <!-- ==================== ADMIN MODAL (PASSWORD: 440, PERIOD ONLY) ==================== -->
+  <div class="modal-backdrop" id="adminModal">
+    <div class="modal-box">
+      <div class="modal-title">
+        <span>ADMIN PANEL</span>
+        <button type="button" class="close-x" id="closeAdminBtn">&times;</button>
+      </div>
+
+      <div id="adminAuthStep">
+        <label class="pass-label" for="adminPassInput">Admin Password (440)</label>
+        <input
+          type="password"
+          id="adminPassInput"
+          class="admin-input"
+          placeholder="440"
+          inputmode="numeric"
+        />
+        <button type="button" class="admin-save-btn" id="unlockAdminBtn">UNLOCK</button>
+        <div class="login-status" id="adminAuthMsg"></div>
+      </div>
+
+      <div id="adminEditStep" style="display: none;">
+        <label class="pass-label" for="periodEditInput">পিরিয়ড নাম্বার পরিবর্তন করুন</label>
+        <input
+          type="text"
+          id="periodEditInput"
+          class="admin-input"
+          placeholder="পিরিয়ড নাম্বার লিখুন"
+        />
+        <button type="button" class="admin-save-btn" id="savePeriodBtn">SAVE PERIOD</button>
+        <div class="login-status" id="adminSaveMsg"></div>
+      </div>
+
+      <div class="admin-meta">
+        <div>Name: <strong>ꫝʟɪғ</strong> (Fixed)</div>
+        <div>Support ID: <a class="support-link" href="https://t.me/ALIF_BOSS_6T7" target="_blank" rel="noopener noreferrer">@ALIF_BOSS_6T7</a></div>
+        <div>Channel: <a class="support-link" href="https://t.me/SK_ALIF_Boss" target="_blank" rel="noopener noreferrer">https://t.me/SK_ALIF_Boss</a></div>
+      </div>
+    </div>
+  </div>
+
+<script>
+(function () {
+  // Embedded self-contained red-and-black emblem data URL
+  const EMBLEM_SRC = "data:image/png;base64," + iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==;
+
+  document.querySelectorAll(".bot-photo").forEach((img) => {
+    img.src = EMBLEM_SRC;
+  });
+
+  // Create sparkling red/white particles
+  const sparkleField = document.getElementById("sparkleField");
+  for (let i = 0; i < 24; i++) {
+    const sp = document.createElement("span");
+    sp.className = "sparkle";
+    sp.style.left = ((i * 37) % 98) + "%";
+    sp.style.top = ((i * 53) % 96) + "%";
+    sp.style.animationDelay = ((i % 9) * 0.25) + "s";
+    sparkleField.appendChild(sp);
+  }
+
+  // State
+  const LOGIN_PASS = "007";
+  const ADMIN_PASS = "440";
+
+  let selectedMarketSec = 30;
+  let remainingSec = 30;
+  let currentSignal = "BIG";
+  let periodValue = "20261231001";
+  let botScale = 1.0;
+  let adminUnlocked = false;
+
+  // Elements
+  const loginScreen = document.getElementById("loginScreen");
+  const loginPassword = document.getElementById("loginPassword");
+  const loginStatus = document.getElementById("loginStatus");
+  const botWorkspace = document.getElementById("botWorkspace");
+  const botWindow = document.getElementById("botWindow");
+  const botDragHandle = document.getElementById("botDragHandle");
+  const floatingBubble = document.getElementById("floatingBubble");
+
+  const periodDisplay = document.getElementById("periodDisplay");
+  const timerDisplay = document.getElementById("timerDisplay");
+  const signalWord = document.getElementById("signalWord");
+
+  const zoomInBtn = document.getElementById("zoomInBtn");
+  const zoomOutBtn = document.getElementById("zoomOutBtn");
+  const hideBubbleBtn = document.getElementById("hideBubbleBtn");
+  const logoutBtn = document.getElementById("logoutBtn");
+
+  // Admin modal elements
+  const openAdminBtn = document.getElementById("openAdminBtn");
+  const adminModal = document.getElementById("adminModal");
+  const closeAdminBtn = document.getElementById("closeAdminBtn");
+  const adminAuthStep = document.getElementById("adminAuthStep");
+  const adminEditStep = document.getElementById("adminEditStep");
+  const adminPassInput = document.getElementById("adminPassInput");
+  const unlockAdminBtn = document.getElementById("unlockAdminBtn");
+  const adminAuthMsg = document.getElementById("adminAuthMsg");
+  const periodEditInput = document.getElementById("periodEditInput");
+  const savePeriodBtn = document.getElementById("savePeriodBtn");
+  const adminSaveMsg = document.getElementById("adminSaveMsg");
+
+  function formatMMSS(sec) {
+    const m = Math.floor(sec / 60);
+    const s = sec % 60;
+    return String(m).padStart(2, "0") + ":" + String(s).padStart(2, "0");
+  }
+
+  function incrementPeriodStr(str) {
+    const trimmed = String(str || "").trim();
+    const match = trimmed.match(/^(.*?)(\d+)$/);
+    if (!match) return trimmed + "1";
+    const prefix = match[1];
+    const numStr = match[2];
+    let carry = 1;
+    const digits = numStr.split("").reverse().map((ch) => {
+      const sum = Number(ch) + carry;
+      if (sum >= 10) {
+        carry = 1;
+        return String(sum - 10);
+      } else {
+        carry = 0;
+        return String(sum);
+      }
+    });
+    if (carry > 0) digits.push("1");
+    return prefix + digits.reverse().join("");
+  }
+
+  function renderUI() {
+    periodDisplay.textContent = periodValue;
+    timerDisplay.textContent = formatMMSS(remainingSec);
+    signalWord.textContent = currentSignal;
+    botWindow.style.setProperty("--bot-scale", botScale.toFixed(2));
+  }
+
+  // Instant Auto-Login when password matches "007"
+  loginPassword.addEventListener("input", () => {
+    const val = loginPassword.value.trim();
+    if (val === LOGIN_PASS) {
+      loginStatus.textContent = "";
+      loginPassword.value = "";
+      loginScreen.style.display = "none";
+      botWorkspace.classList.add("active");
+      botWindow.classList.remove("hidden-to-bubble");
+      floatingBubble.classList.remove("show");
+      renderUI();
+    } else if (val.length >= LOGIN_PASS.length) {
+      loginStatus.textContent = "ভুল পাসওয়ার্ড! সঠিক পাসওয়ার্ড দিন।";
+    } else {
+      loginStatus.textContent = "";
+    }
+  });
+
+  // Logout back to clean login screen
+  logoutBtn.addEventListener("click", () => {
+    adminUnlocked = false;
+    adminModal.classList.remove("open");
+    botWorkspace.classList.remove("active");
+    floatingBubble.classList.remove("show");
+    loginScreen.style.display = "flex";
+    loginStatus.textContent = "";
+  });
+
+  // Market buttons: 30s, 1m, 3m, 5m
+  document.querySelectorAll(".market-circle").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".market-circle").forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      selectedMarketSec = Number(btn.dataset.sec) || 30;
+      remainingSec = selectedMarketSec;
+      renderUI();
+    });
+  });
+
+  // Zoom / Resize (~3 inch compact window scaling)
+  zoomInBtn.addEventListener("click", () => {
+    botScale = Math.min(1.28, Number((botScale + 0.08).toFixed(2)));
+    renderUI();
+  });
+
+  zoomOutBtn.addEventListener("click", () => {
+    botScale = Math.max(0.76, Number((botScale - 0.08).toFixed(2)));
+    renderUI();
+  });
+
+  // Hide to circular red-glow floating bubble
+  hideBubbleBtn.addEventListener("click", () => {
+    botWindow.classList.add("hidden-to-bubble");
+    floatingBubble.classList.add("show");
+  });
+
+  // Real Market Countdown: BIG/SMALL changes ONLY when timer reaches 0
+  setInterval(() => {
+    if (remainingSec <= 1) {
+      currentSignal = currentSignal === "BIG" ? "SMALL" : "BIG";
+      periodValue = incrementPeriodStr(periodValue);
+      remainingSec = selectedMarketSec;
+    } else {
+      remainingSec -= 1;
+    }
+    renderUI();
+  }, 1000);
+
+  // Draggable Bot Window
+  let winDragging = false;
+  let winStartX = 0, winStartY = 0, winOrigLeft = 0, winOrigTop = 0;
+
+  botDragHandle.addEventListener("pointerdown", (e) => {
+    if (e.target.closest("button")) return;
+    const rect = botWindow.getBoundingClientRect();
+    winDragging = true;
+    winStartX = e.clientX;
+    winStartY = e.clientY;
+    winOrigLeft = rect.left + rect.width / 2;
+    winOrigTop = rect.top + rect.height / 2;
+    botDragHandle.setPointerCapture(e.pointerId);
+  });
+
+  botDragHandle.addEventListener("pointermove", (e) => {
+    if (!winDragging) return;
+    const dx = e.clientX - winStartX;
+    const dy = e.clientY - winStartY;
+    const nextLeft = Math.max(80, Math.min(window.innerWidth - 80, winOrigLeft + dx));
+    const nextTop = Math.max(70, Math.min(window.innerHeight - 70, winOrigTop + dy));
+    botWindow.style.left = nextLeft + "px";
+    botWindow.style.top = nextTop + "px";
+  });
+
+  botDragHandle.addEventListener("pointerup", () => {
+    winDragging = false;
+  });
+
+  // Draggable & Tappable Floating Bubble
+  let bubDragging = false;
+  let bubMoved = false;
+  let bubStartX = 0, bubStartY = 0, bubOrigX = 0, bubOrigY = 0;
+
+  floatingBubble.addEventListener("pointerdown", (e) => {
+    const rect = floatingBubble.getBoundingClientRect();
+    bubDragging = true;
+    bubMoved = false;
+    bubStartX = e.clientX;
+    bubStartY = e.clientY;
+    bubOrigX = rect.left;
+    bubOrigY = rect.top;
+    floatingBubble.style.right = "auto";
+    floatingBubble.style.left = bubOrigX + "px";
+    floatingBubble.style.top = bubOrigY + "px";
+    floatingBubble.setPointerCapture(e.pointerId);
+  });
+
+  floatingBubble.addEventListener("pointermove", (e) => {
+    if (!bubDragging) return;
+    const dx = e.clientX - bubStartX;
+    const dy = e.clientY - bubStartY;
+    if (Math.abs(dx) > 5 || Math.abs(dy) > 5) bubMoved = true;
+    const nx = Math.max(6, Math.min(window.innerWidth - 78, bubOrigX + dx));
+    const ny = Math.max(6, Math.min(window.innerHeight - 78, bubOrigY + dy));
+    floatingBubble.style.left = nx + "px";
+    floatingBubble.style.top = ny + "px";
+  });
+
+  floatingBubble.addEventListener("pointerup", () => {
+    bubDragging = false;
+    if (!bubMoved) {
+      floatingBubble.classList.remove("show");
+      botWindow.classList.remove("hidden-to-bubble");
+    }
+  });
+
+  // Admin Panel (Password: 440, Period Edit Only)
+  openAdminBtn.addEventListener("click", () => {
+    adminModal.classList.add("open");
+    adminAuthMsg.textContent = "";
+    adminSaveMsg.textContent = "";
+    adminPassInput.value = "";
+    if (adminUnlocked) {
+      adminAuthStep.style.display = "none";
+      adminEditStep.style.display = "block";
+      periodEditInput.value = periodValue;
+    } else {
+      adminAuthStep.style.display = "block";
+      adminEditStep.style.display = "none";
+    }
+  });
+
+  closeAdminBtn.addEventListener("click", () => {
+    adminModal.classList.remove("open");
+  });
+
+  unlockAdminBtn.addEventListener("click", () => {
+    if (adminPassInput.value.trim() === ADMIN_PASS) {
+      adminUnlocked = true;
+      adminAuthMsg.textContent = "";
+      adminAuthStep.style.display = "none";
+      adminEditStep.style.display = "block";
+      periodEditInput.value = periodValue;
+    } else {
+      adminAuthMsg.textContent = "ভুল অ্যাডমিন পাসওয়ার্ড! (440 দিন)";
+    }
+  });
+
+  savePeriodBtn.addEventListener("click", () => {
+    const nextPeriod = periodEditInput.value.trim();
+    if (!nextPeriod) {
+      adminSaveMsg.textContent = "পিরিয়ড নাম্বার খালি রাখা যাবে না।";
+      return;
+    }
+    periodValue = nextPeriod;
+    renderUI();
+    adminSaveMsg.textContent = "পিরিয়ড নাম্বার আপডেট হয়েছে!";
+  });
+
+  renderUI();
+})();
+</script>
+</body>
+</html>
